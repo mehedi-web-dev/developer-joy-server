@@ -8,6 +8,7 @@ import projectRoutes from './routes/project.routes.js';
 import serviceRoutes from './routes/service.routes.js';
 import testimonialRoutes from './routes/testimonial.routes.js';
 import faqRoutes from './routes/faq.routes.js';
+import uploadRoutes from './routes/upload.routes.js';
 
 dotenv.config();
 
@@ -134,6 +135,7 @@ app.get('/api/health', async (_req, res) => {
     FRONTEND_URL: Boolean(process.env.FRONTEND_URL),
     ADMIN_EMAIL: Boolean(process.env.ADMIN_EMAIL),
     ADMIN_PASSWORD: Boolean(process.env.ADMIN_PASSWORD),
+    IMGBB_API_KEY: Boolean(process.env.IMGBB_API_KEY),
   };
 
   const isHealthy = dbStatus === 'connected' && configuredEnv.MONGODB_URI && configuredEnv.BETTER_AUTH_SECRET;
@@ -152,6 +154,7 @@ app.use('/api', projectRoutes);
 app.use('/api', serviceRoutes);
 app.use('/api', testimonialRoutes);
 app.use('/api', faqRoutes);
+app.use('/api', uploadRoutes);
 
 // 404 Handler for undefined routes
 app.use((req, res) => {
