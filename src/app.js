@@ -5,6 +5,9 @@ import dotenv from 'dotenv';
 import { auth } from './lib/auth.js';
 import { getDB } from './config/db.js';
 import projectRoutes from './routes/project.routes.js';
+import serviceRoutes from './routes/service.routes.js';
+import testimonialRoutes from './routes/testimonial.routes.js';
+import faqRoutes from './routes/faq.routes.js';
 
 dotenv.config();
 
@@ -144,8 +147,11 @@ app.get('/api/health', async (_req, res) => {
   });
 });
 
-// Mount Project Management REST API routes
+// Mount Content Management REST API routes
 app.use('/api', projectRoutes);
+app.use('/api', serviceRoutes);
+app.use('/api', testimonialRoutes);
+app.use('/api', faqRoutes);
 
 // 404 Handler for undefined routes
 app.use((req, res) => {

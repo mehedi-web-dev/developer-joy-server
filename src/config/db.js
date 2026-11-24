@@ -93,8 +93,8 @@ export async function connectDB() {
       isConnected = true;
       console.log(`[Database] Successfully connected to MongoDB database: "${activeDbName}"`);
 
-      // Initialize indexes for projects collection
-      await initializeProjectIndexes(db);
+      // Initialize indexes for all collections
+      await initializeAllIndexes(db);
       return db;
     } catch (error) {
       isConnected = false;
@@ -149,6 +149,62 @@ export async function initializeProjectIndexes(database) {
   } catch (error) {
     console.warn('[Database] Warning: Failed to create project indexes:', error.message);
   }
+}
+
+/**
+ * Ensures indexes exist on the services collection.
+ */
+export async function initializeServiceIndexes(database) {
+  try {
+    const collection = database.collection('services');
+    await collection.createIndex({ slug: 1 }, { unique: true });
+    await collection.createIndex({ status: 1, displayOrder: 1, createdAt: -1 });
+    await collection.createIndex({ featured: 1 });
+    console.log('[Database] Verified indexes for "services" collection');
+  } catch (error) {
+    console.warn('[Database] Warning: Failed to create service indexes:', error.message);
+  }
+}
+
+/**
+ * Ensures indexes exist on the testimonials collection.
+ */
+export async function initializeTestimonialIndexes(database) {
+  try {
+    const collection = database.collection('testimonials');
+    await collection.createIndex({ status: 1, displayOrder: 1, createdAt: -1 });
+    await collection.createIndex({ featured: 1 });
+    console.log('[Database] Verified indexes for "testimonials" collection');
+  } catch (error) {
+    console.warn('[Database] Warning: Failed to create testimonial indexes:', error.message);
+  }
+}
+
+/**
+ * Ensures indexes exist on the faqs collection.
+ */
+export async function initializeFaqIndexes(database) {
+  try {
+    const collection = database.collection('faqs');
+    await collection.createIndex({ status: 1, displayOrder: 1, createdAt: -1 });
+    await collection.createIndex({ category: 1 });
+    await collection.createIndex({ featured: 1 });
+    console.log('[Database] Verified indexes for "faqs" collection');
+  } catch (error) {
+    console.warn('[Database] Warning: Failed to create FAQ indexes:', error.message);
+  }
+}
+
+/**
+ * Ensures indexes exist across all application collections.
+ */
+export async function initializeAllIndexes(database) {
+  await Promise.all([
+    initializeProjectIndexes(database),
+    initializeServiceIndexes(database),
+    initializeTestimonialIndexes(database),
+    initializeFaqIndexes(database),
+  ]);
 }
 
 /**
