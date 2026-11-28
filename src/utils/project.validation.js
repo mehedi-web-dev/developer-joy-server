@@ -135,6 +135,35 @@ export function validateProjectInput(data, isUpdate = false) {
     }
   }
 
+  // Gallery validation (optional array of valid HTTP/HTTPS URLs)
+  if (data.gallery !== undefined) {
+    if (!Array.isArray(data.gallery)) {
+      errors.push('Gallery must be an array of image URLs.');
+    } else if (data.gallery.length > 50) {
+      errors.push('Gallery cannot exceed 50 images.');
+    } else {
+      const sanitizedGallery = [];
+      let hasInvalidItem = false;
+
+      for (let i = 0; i < data.gallery.length; i++) {
+        const item = data.gallery[i];
+        if (typeof item !== 'string' || !item.trim() || !isValidUrl(item)) {
+          hasInvalidItem = true;
+          errors.push(`Gallery image at index ${i} must be a valid HTTP or HTTPS URL.`);
+          break;
+        } else {
+          sanitizedGallery.push(item.trim());
+        }
+      }
+
+      if (!hasInvalidItem) {
+        sanitized.gallery = sanitizedGallery;
+      }
+    }
+  } else if (!isUpdate) {
+    sanitized.gallery = [];
+  }
+
   // Live URL validation (optional, must be valid URL if provided)
   if (data.liveUrl !== undefined) {
     if (data.liveUrl === '' || data.liveUrl === null) {

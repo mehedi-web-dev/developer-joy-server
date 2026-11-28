@@ -7,6 +7,18 @@ import {
 } from '../utils/project.validation.js';
 
 /**
+ * Normalizes project document to guarantee standard fields, including gallery array.
+ * Ensures existing projects created prior to gallery support return gallery: [] gracefully.
+ */
+function formatProject(project) {
+  if (!project) return null;
+  return {
+    ...project,
+    gallery: Array.isArray(project.gallery) ? project.gallery : [],
+  };
+}
+
+/**
  * Public: Get published projects with filtering and pagination.
  * GET /api/projects
  */
@@ -54,10 +66,11 @@ export async function getPublicProjects(req, res, next) {
     ]);
 
     const totalPages = Math.ceil(total / limit) || 1;
+    const formattedProjects = projects.map(formatProject);
 
     return res.status(200).json({
       success: true,
-      count: projects.length,
+      count: formattedProjects.length,
       pagination: {
         page,
         limit,
@@ -66,7 +79,7 @@ export async function getPublicProjects(req, res, next) {
         hasNextPage: page < totalPages,
         hasPrevPage: page > 1,
       },
-      data: projects,
+      data: formattedProjects,
     });
   } catch (error) {
     next(error);
@@ -104,7 +117,7 @@ export async function getPublicProjectById(req, res, next) {
 
     return res.status(200).json({
       success: true,
-      data: project,
+      data: formatProject(project),
     });
   } catch (error) {
     next(error);
@@ -167,10 +180,11 @@ export async function getAdminProjects(req, res, next) {
     ]);
 
     const totalPages = Math.ceil(total / limit) || 1;
+    const formattedProjects = projects.map(formatProject);
 
     return res.status(200).json({
       success: true,
-      count: projects.length,
+      count: formattedProjects.length,
       pagination: {
         page,
         limit,
@@ -179,7 +193,7 @@ export async function getAdminProjects(req, res, next) {
         hasNextPage: page < totalPages,
         hasPrevPage: page > 1,
       },
-      data: projects,
+      data: formattedProjects,
     });
   } catch (error) {
     next(error);
@@ -215,6 +229,7 @@ export async function createProject(req, res, next) {
       shortDescription: sanitizedData.shortDescription || '',
       description: sanitizedData.description,
       thumbnail: sanitizedData.thumbnail,
+      gallery: sanitizedData.gallery || [],
       liveUrl: sanitizedData.liveUrl || '',
       githubUrl: sanitizedData.githubUrl || '',
       technologies: sanitizedData.technologies || [],
@@ -290,7 +305,7 @@ export async function updateProject(req, res, next) {
     return res.status(200).json({
       success: true,
       message: 'Project updated successfully',
-      data: updatedProject,
+      data: formatProject(updatedProject),
     });
   } catch (error) {
     next(error);
